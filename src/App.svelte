@@ -93,6 +93,7 @@
       uploadedBytes={fileStorage.uploadedBytes}
       totalBytes={fileStorage.totalBytes}
       uploadSpeed={fileStorage.uploadSpeed}
+      uploadingFileNames={fileStorage.uploadingFileNames}
       uploadError={fileStorage.uploadError}
       onFilesDropped={(files) => fileStorage.uploadFiles(files)}
       onCancelUpload={() => fileStorage.cancelUpload()}

@@ -25,6 +25,7 @@ export class FileStorageService extends BaseSseService {
   uploadedBytes = $state<number>(0);
   totalBytes = $state<number>(0)
   uploadSpeed = $state<number>(0);
+  uploadingFileNames = $state<string[]>([]);
   uploadError = $state<string | null>(null);
 
   #activeXhr: XMLHttpRequest | null = null;
@@ -121,23 +122,27 @@ export class FileStorageService extends BaseSseService {
     this.uploadedBytes = 0;
     this.totalBytes = 0;
     this.uploadSpeed = 0;
+    this.uploadingFileNames = [];
     this.#activeXhr = null;
   }
 
   async uploadFiles(files: FileList | File[]): Promise<void> {
-    if (!files || files.length === 0) return;
+        if (!files || files.length === 0) return;
 
     this.#resetUploadState();
     this.isUploading = true;
     this.uploadError = null;
 
     let initialTotal = 0;
+    const names: string[] = [];
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
       formData.append('files', files[i]);
       initialTotal += files[i].size;
+      names.push(files[i].name);
     }
     this.totalBytes = initialTotal;
+    this.uploadingFileNames = names;
 
     try {
       const uploadUrl = API_PATHS.upload(this.apiBase);

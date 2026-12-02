@@ -9,6 +9,7 @@
     uploadedBytes?: number;
     totalBytes?: number;
     uploadSpeed?: number;
+    uploadingFileNames?: string[];
     uploadError?: string | null;
     onFilesDropped?: (files: File[]) => void;
     onCancelUpload?: () => void;
@@ -22,6 +23,7 @@
     uploadedBytes = 0,
     totalBytes = 0,
     uploadSpeed = 0,
+    uploadingFileNames = [],
     uploadError = null,
     onFilesDropped,
     onCancelUpload,
@@ -35,6 +37,12 @@
     if (uploadSpeed <= 0 || totalBytes <= uploadedBytes) return null;
     const remainingBytes = totalBytes - uploadedBytes;
     return Math.ceil(remainingBytes / uploadSpeed);
+  });
+
+  let uploadTitle = $derived.by(() => {
+    if (uploadingFileNames.length === 0) return "";
+    if (uploadingFileNames.length === 1) return uploadingFileNames[0];
+    return `${uploadingFileNames[0]} (+${uploadingFileNames.length - 1} more)`;
   });
 
   const apiBase = createApiBaseUrl();
@@ -146,11 +154,17 @@
         <div class="progress-container">
           <p class="drop-text">
             {#if uploadProgress < 100}
-              Uploading files to device... <strong>{uploadProgress}%</strong>
+              Uploading to device... <strong>{uploadProgress}%</strong>
             {:else}
-              Saving files on device...
+              Saving on device...
             {/if}
           </p>
+
+          {#if uploadTitle}
+            <p class="uploading-filename" title={uploadingFileNames.join(", ")}>
+              {uploadTitle}
+            </p>
+          {/if}
 
           <div class="progress-bar-track">
             <div
@@ -423,6 +437,17 @@
   .uploading .drop-zone {
     border-color: #3b82f6;
     background-color: #f0f7ff;
+  }
+
+  .uploading-filename {
+    margin: -4px 0 2px 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #2d3748;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .error-message {
