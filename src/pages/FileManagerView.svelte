@@ -6,6 +6,9 @@
     files?: DeviceFile[];
     isUploading?: boolean;
     uploadProgress?: number;
+    uploadedBytes?: number;
+    totalBytes?: number;
+    uploadSpeed?: number;
     uploadError?: string | null;
     onFilesDropped?: (files: File[]) => void;
     onCancelUpload?: () => void;
@@ -16,6 +19,9 @@
     files = [],
     isUploading = false,
     uploadProgress = 0,
+    uploadedBytes = 0,
+    totalBytes = 0,
+    uploadSpeed = 0,
     uploadError = null,
     onFilesDropped,
     onCancelUpload,
@@ -95,7 +101,7 @@
   }
 
   function formatBytes(bytes: number, decimals = 2): string {
-    if (!bytes) return "0 Bytes";
+    if (!bytes || bytes <= 0) return "0 Bytes";
     const k = 1024;
     const dm = decimals < 0 ? 0 : decimals;
     const sizes = ["Bytes", "KB", "MB", "GB"];
@@ -133,6 +139,15 @@
               style="width: {uploadProgress}%"
             ></div>
           </div>
+
+          {#if totalBytes > 0 && uploadProgress < 100}
+            <div class="upload-stats">
+              <span>
+                {formatBytes(uploadedBytes)} / {formatBytes(totalBytes)}
+              </span>
+              <span>{formatBytes(uploadSpeed)}/s</span>
+            </div>
+          {/if}
 
           {#if onCancelUpload && uploadProgress < 100}
             <button
@@ -476,6 +491,15 @@
     font-size: 15px;
     color: #4a5568;
     margin: 0;
+  }
+
+  .upload-stats {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
   }
 
   .progress-container {

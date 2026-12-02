@@ -22,6 +22,9 @@ export class FileStorageService extends BaseSseService {
 
   isUploading = $state<boolean>(false);
   uploadProgress = $state<number>(0);
+  uploadedBytes = $state<number>(0);
+  totalBytes = $state<number>(0)
+  uploadSpeed = $state<number>(0);
   uploadError = $state<string | null>(null);
 
   #activeXhr: XMLHttpRequest | null = null;
@@ -72,9 +75,23 @@ export class FileStorageService extends BaseSseService {
       const xhr = new XMLHttpRequest();
       this.#activeXhr = xhr;
 
+      let lastTime = Date.now();
+      let lastLoaded = 0;
+
       xhr.upload.onprogress = (event) => {
         if (event.lengthComputable) {
+          this.uploadedBytes = event.loaded;
+          this.totalBytes = event.total;
           this.uploadProgress = Math.round((event.loaded / event.total) * 100);
+
+          const now = Date.now();
+          const timeDiff = (now - lastTime) / 1000;
+          if (timeDiff >= 0.5) {
+            const bytesDiff = event.loaded - lastLoaded;
+            this.uploadSpeed = bytesDiff / timeDiff;
+            lastTime = now;
+            lastLoaded = event.loaded;
+          }
         }
       };
 
@@ -98,17 +115,29 @@ export class FileStorageService extends BaseSseService {
     });
   }
 
+  #resetUploadState(): void {
+    this.isUploading = false;
+    this.uploadProgress = 0;
+    this.uploadedBytes = 0;
+    this.totalBytes = 0;
+    this.uploadSpeed = 0;
+    this.#activeXhr = null;
+  }
+
   async uploadFiles(files: FileList | File[]): Promise<void> {
     if (!files || files.length === 0) return;
 
+    this.#resetUploadState();
     this.isUploading = true;
-    this.uploadProgress = 0;
     this.uploadError = null;
 
+    let initialTotal = 0;
     const formData = new FormData();
     for (let i = 0; i < files.length; i++) {
       formData.append('files', files[i]);
+      initialTotal += files[i].size;
     }
+    this.totalBytes = initialTotal;
 
     try {
       const uploadUrl = API_PATHS.upload(this.apiBase);
@@ -123,9 +152,7 @@ export class FileStorageService extends BaseSseService {
           error instanceof Error ? error.message : String(error);
       }
     } finally {
-      this.isUploading = false;
-      this.uploadProgress = 0;
-      this.#activeXhr = null;
+      this.#resetUploadState();
     }
   }
 
@@ -162,7 +189,6 @@ export class FileStorageService extends BaseSseService {
     super.destroy();
     this.filesMap.clear();
     this.uploadError = null;
-    this.isUploading = false;
-    this.uploadProgress = 0;
+    this.#resetUploadState();
   }
 }
