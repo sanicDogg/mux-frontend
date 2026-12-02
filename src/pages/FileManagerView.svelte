@@ -31,6 +31,12 @@
   let isDragOver = $state<boolean>(false);
   let copiedFileId = $state<string | null>(null);
 
+  let etaSeconds = $derived.by(() => {
+    if (uploadSpeed <= 0 || totalBytes <= uploadedBytes) return null;
+    const remainingBytes = totalBytes - uploadedBytes;
+    return Math.ceil(remainingBytes / uploadSpeed);
+  });
+
   const apiBase = createApiBaseUrl();
 
   function handleDragOver(e: DragEvent) {
@@ -108,6 +114,19 @@
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
   }
+
+  function formatDuration(seconds: number | null): string {
+    if (seconds === null || !isFinite(seconds)) return "";
+    if (seconds < 60) return `${seconds}s left`;
+
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (mins < 60) return `${mins}m ${secs}s left`;
+
+    const hours = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    return `${hours}h ${remMins}m left`;
+  }
 </script>
 
 <div
@@ -145,7 +164,14 @@
               <span>
                 {formatBytes(uploadedBytes)} / {formatBytes(totalBytes)}
               </span>
-              <span>{formatBytes(uploadSpeed)}/s</span>
+              <span>
+                {#if uploadSpeed > 0}
+                  {formatBytes(uploadSpeed)}/s{#if etaSeconds !== null}
+                    • {formatDuration(etaSeconds)}{/if}
+                {:else}
+                  Calculating...
+                {/if}
+              </span>
             </div>
           {/if}
 
