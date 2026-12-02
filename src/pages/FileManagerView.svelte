@@ -19,6 +19,7 @@
   }: Props = $props();
 
   let isDragOver = $state<boolean>(false);
+  let copiedFileId = $state<string | null>(null);
 
   const apiBase = createApiBaseUrl();
 
@@ -54,6 +55,27 @@
         onFilesDropped(selectedFiles);
       }
     }
+  }
+
+  function copyDownloadLink(fileId: string) {
+    if (!fileId) return;
+
+    const fullUrl = new URL(
+      `${apiBase}/shared/download/${fileId}`,
+      window.location.origin,
+    ).href;
+
+    navigator.clipboard
+      .writeText(fullUrl)
+      .then(() => {
+        copiedFileId = fileId;
+        setTimeout(() => {
+          if (copiedFileId === fileId) copiedFileId = null;
+        }, 1500);
+      })
+      .catch((err) => {
+        console.error("Failed to copy link:", err);
+      });
   }
 
   function downloadFile(fileId: string) {
@@ -102,8 +124,10 @@
           stroke="currentColor"
           stroke-width="2"
           stroke-linecap="round"
-          stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg
+          stroke-linejoin="round"
         >
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
         <p class="drop-text">Uploading files to device...</p>
       {:else}
         <svg
@@ -117,10 +141,11 @@
           stroke-linecap="round"
           stroke-linejoin="round"
           class="drop-icon"
-          ><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
-            points="17 8 12 3 7 8"
-          /><line x1="12" y1="3" x2="12" y2="15" /></svg
         >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline
+            points="17 8 12 3 7 8"
+          /><line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
         <p class="drop-text">
           Drop files here or
           <label class="file-label">
@@ -184,10 +209,11 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                ><path
-                  d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
-                /><polyline points="14 2 14 8 20 8" /></svg
               >
+                <path
+                  d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"
+                /><polyline points="14 2 14 8 20 8" />
+              </svg>
             </div>
             <div class="file-info">
               <span class="file-name" title={file.name}>{file.name}</span>
@@ -195,6 +221,53 @@
             </div>
 
             <div class="file-actions">
+              <button
+                class="action-btn copy-link-btn"
+                class:copied={copiedFileId === file.id}
+                aria-label={copiedFileId === file.id
+                  ? "Link copied"
+                  : "Copy download link"}
+                title={copiedFileId === file.id
+                  ? "Copied!"
+                  : "Copy download link"}
+                onclick={() => copyDownloadLink(file.id)}
+              >
+                {#if copiedFileId === file.id}
+                  <svg
+                    xmlns="http://w3.org"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                {:else}
+                  <svg
+                    xmlns="http://w3.org"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                    />
+                    <path
+                      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                    />
+                  </svg>
+                {/if}
+              </button>
+
               <button
                 class="action-btn raw-btn"
                 aria-label="Open Raw"
@@ -233,15 +306,16 @@
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
-                  ><path
+                >
+                  <path
                     d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"
                   /><polyline points="7 10 12 15 17 10" /><line
                     x1="12"
                     y1="15"
                     x2="12"
                     y2="3"
-                  /></svg
-                >
+                  />
+                </svg>
               </button>
 
               {#if onDeleteFile}
@@ -261,15 +335,16 @@
                     stroke-width="2"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    ><polyline points="3 6 5 6 21 6" /><path
+                  >
+                    <polyline points="3 6 5 6 21 6" /><path
                       d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
                     /><line x1="10" y1="11" x2="10" y2="17" /><line
                       x1="14"
                       y1="11"
                       x2="14"
                       y2="17"
-                    /></svg
-                  >
+                    />
+                  </svg>
                 </button>
               {/if}
             </div>
@@ -494,5 +569,15 @@
   .delete-btn:hover {
     background-color: #fee2e2;
     color: #ef4444;
+  }
+
+  .copy-link-btn:hover {
+    background-color: #e2e8f0;
+    color: #4a90e2;
+  }
+
+  .copy-link-btn.copied {
+    background-color: #dcfce7;
+    color: #16a34a;
   }
 </style>
