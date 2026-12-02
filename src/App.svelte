@@ -89,8 +89,10 @@
     <FileManagerView
       files={fileStorage.filesList}
       isUploading={fileStorage.isUploading}
+      uploadProgress={fileStorage.uploadProgress}
       uploadError={fileStorage.uploadError}
-      onFilesDropped={handleFilesDropped}
+      onFilesDropped={(files) => fileStorage.uploadFiles(files)}
+      onCancelUpload={() => fileStorage.cancelUpload()}
       onDeleteFile={(id) => fileStorage.deleteFile(id)}
     />
   {/if}

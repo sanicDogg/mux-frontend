@@ -21,7 +21,10 @@ export class FileStorageService extends BaseSseService {
   filesMap = new SvelteMap<string, DeviceFile>();
 
   isUploading = $state<boolean>(false);
+  uploadProgress = $state<number>(0);
   uploadError = $state<string | null>(null);
+
+  #activeXhr: XMLHttpRequest | null = null;
 
   get filesList() {
     return Array.from(this.filesMap.values());
@@ -64,10 +67,42 @@ export class FileStorageService extends BaseSseService {
     }
   }
 
+  #sendWithProgress(url: string, formData: FormData): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      this.#activeXhr = xhr;
+
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          this.uploadProgress = Math.round((event.loaded / event.total) * 100);
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve(JSON.parse(xhr.responseText));
+          } catch {
+            resolve(xhr.responseText);
+          }
+        } else {
+          reject(new Error(`Server error: ${xhr.status} ${xhr.statusText}`));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error during upload'));
+      xhr.onabort = () => reject(new Error('Upload cancelled'));
+
+      xhr.open('POST', url);
+      xhr.send(formData);
+    });
+  }
+
   async uploadFiles(files: FileList | File[]): Promise<void> {
     if (!files || files.length === 0) return;
 
     this.isUploading = true;
+    this.uploadProgress = 0;
     this.uploadError = null;
 
     const formData = new FormData();
@@ -77,23 +112,27 @@ export class FileStorageService extends BaseSseService {
 
     try {
       const uploadUrl = API_PATHS.upload(this.apiBase);
-
-      const response = await fetch(uploadUrl, {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server error: ${response.statusText}`);
-      }
-
-      const result = await response.json();
+      const result = await this.#sendWithProgress(uploadUrl, formData);
       console.log('Successfully sent files:', result);
     } catch (error: unknown) {
-      console.error('Error uploading files:', error);
-      this.uploadError = String(error);
+      if (error instanceof Error && error.message === 'Upload cancelled') {
+        console.log('Upload aborted by user');
+      } else {
+        console.error('Error uploading files:', error);
+        this.uploadError =
+          error instanceof Error ? error.message : String(error);
+      }
     } finally {
       this.isUploading = false;
+      this.uploadProgress = 0;
+      this.#activeXhr = null;
+    }
+  }
+
+  cancelUpload(): void {
+    if (this.#activeXhr) {
+      this.#activeXhr.abort();
+      this.#activeXhr = null;
     }
   }
 
@@ -110,7 +149,7 @@ export class FileStorageService extends BaseSseService {
       if (!response.ok) {
         throw new Error(`Server error: ${response.statusText}`);
       }
-      
+
       this.filesMap.delete(fileId);
     } catch (error: unknown) {
       console.error('Error deleting file:', error);
@@ -119,9 +158,11 @@ export class FileStorageService extends BaseSseService {
   }
 
   override destroy(): void {
+    this.cancelUpload();
     super.destroy();
     this.filesMap.clear();
     this.uploadError = null;
     this.isUploading = false;
+    this.uploadProgress = 0;
   }
 }

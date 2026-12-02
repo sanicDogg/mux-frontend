@@ -5,16 +5,20 @@
   interface Props {
     files?: DeviceFile[];
     isUploading?: boolean;
+    uploadProgress?: number;
     uploadError?: string | null;
     onFilesDropped?: (files: File[]) => void;
+    onCancelUpload?: () => void;
     onDeleteFile?: (fileId: string) => void;
   }
 
   let {
     files = [],
     isUploading = false,
+    uploadProgress = 0,
     uploadError = null,
     onFilesDropped,
+    onCancelUpload,
     onDeleteFile,
   }: Props = $props();
 
@@ -114,21 +118,32 @@
   <div class="drop-zone">
     <div class="drop-zone-content">
       {#if isUploading}
-        <svg
-          class="drop-icon spinner"
-          xmlns="http://w3.org"
-          width="48"
-          height="48"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-        <p class="drop-text">Uploading files to device...</p>
+        <div class="progress-container">
+          <p class="drop-text">
+            {#if uploadProgress < 100}
+              Uploading files to device... <strong>{uploadProgress}%</strong>
+            {:else}
+              Saving files on device...
+            {/if}
+          </p>
+
+          <div class="progress-bar-track">
+            <div
+              class="progress-bar-fill"
+              style="width: {uploadProgress}%"
+            ></div>
+          </div>
+
+          {#if onCancelUpload && uploadProgress < 100}
+            <button
+              type="button"
+              class="cancel-upload-btn"
+              onclick={onCancelUpload}
+            >
+              Cancel
+            </button>
+          {/if}
+        </div>
       {:else}
         <svg
           xmlns="http://w3.org"
@@ -461,6 +476,47 @@
     font-size: 15px;
     color: #4a5568;
     margin: 0;
+  }
+
+  .progress-container {
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 8px;
+    background-color: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background-color: #4a90e2;
+    transition: width 0.15s ease-out;
+  }
+
+  .cancel-upload-btn {
+    margin-top: 4px;
+    background: none;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cancel-upload-btn:hover {
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+    color: #ef4444;
   }
 
   .file-label {
