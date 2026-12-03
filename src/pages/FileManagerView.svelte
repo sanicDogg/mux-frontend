@@ -85,7 +85,7 @@
     if (!fileId) return;
 
     const fullUrl = new URL(
-      `${apiBase}/shared/download/${fileId}`,
+      `${apiBase}/files/download/${fileId}`,
       window.location.origin,
     ).href;
 
@@ -103,12 +103,12 @@
   }
 
   function downloadFile(fileId: string) {
-    window.open(`${apiBase}/shared/download/${fileId}`, "_blank");
+    window.open(`${apiBase}/files/download/${fileId}`, "_blank");
   }
 
   function openRawFile(fileId: string) {
     window.open(
-      `${apiBase}/shared/download/${fileId}?inline=true`,
+      `${apiBase}/files/download/${fileId}?inline=true`,
       "_blank",
       "noopener,noreferrer",
     );

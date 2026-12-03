@@ -12,9 +12,9 @@ import type {
 } from './api';
 
 const API_PATHS = {
-  upload: (apiBase: string) => `${apiBase}/shared/upload`,
-  list: (apiBase: string) => `${apiBase}/shared/list`,
-  delete: (apiBase: string, fileId: string) => `${apiBase}/shared/${fileId}`,
+  upload: (apiBase: string) => `${apiBase}/files/upload`,
+  list: (apiBase: string) => `${apiBase}/files/list`,
+  delete: (apiBase: string, fileId: string) => `${apiBase}/files/${fileId}`,
 } as const;
 
 export class FileStorageService extends BaseSseService {
@@ -23,7 +23,7 @@ export class FileStorageService extends BaseSseService {
   isUploading = $state<boolean>(false);
   uploadProgress = $state<number>(0);
   uploadedBytes = $state<number>(0);
-  totalBytes = $state<number>(0)
+  totalBytes = $state<number>(0);
   uploadSpeed = $state<number>(0);
   uploadingFileNames = $state<string[]>([]);
   uploadError = $state<string | null>(null);
@@ -127,7 +127,7 @@ export class FileStorageService extends BaseSseService {
   }
 
   async uploadFiles(files: FileList | File[]): Promise<void> {
-        if (!files || files.length === 0) return;
+    if (!files || files.length === 0) return;
 
     this.#resetUploadState();
     this.isUploading = true;
