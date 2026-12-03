@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { ClipboardEntry } from "../lib/api";
+  import type { SharedTextService } from "../lib/sharedText.svelte";
 
   interface Props {
     text?: string | null;
@@ -7,6 +8,7 @@
     history?: ClipboardEntry[];
     onDeleteItem?: (id: string | number) => void;
     onClearAll?: () => void;
+    sharedTextService?: SharedTextService;
   }
 
   let {
@@ -15,6 +17,7 @@
     history = [],
     onDeleteItem,
     onClearAll,
+    sharedTextService,
   }: Props = $props();
 
   let copiedKey = $state<string | number | null>(null);
@@ -52,6 +55,54 @@
       });
   }
 </script>
+
+{#if sharedTextService}
+  <section class="clipboard-panel shared-text-panel">
+    <div class="panel-header">
+      <div class="header-title">
+        <h2>Shared Text</h2>
+        {#if sharedTextService.isSaving}
+          <span class="status-badge">Saving...</span>
+        {:else if sharedTextService.updatedAt}
+          <span class="clipboard-time">
+            Updated: {formatTime(sharedTextService.updatedAt)}
+          </span>
+        {/if}
+      </div>
+
+      <div class="card-actions">
+        {#if sharedTextService.content}
+          <button
+            type="button"
+            class="clear-all-btn"
+            onclick={() => copyText(sharedTextService.content, "shared")}
+          >
+            {copiedKey === "shared" ? "Copied!" : "Copy"}
+          </button>
+          <button
+            type="button"
+            class="clear-all-btn"
+            onclick={() => sharedTextService.clearText()}
+          >
+            Clear
+          </button>
+        {/if}
+      </div>
+    </div>
+
+    <textarea
+      class="shared-textarea"
+      placeholder="Type text for sync between your devices..."
+      value={sharedTextService.content}
+      oninput={(e) => sharedTextService.updateTextDebounced(e.currentTarget.value)}
+      rows="4"
+    ></textarea>
+
+    {#if sharedTextService.error}
+      <p class="error-hint">{sharedTextService.error}</p>
+    {/if}
+  </section>
+{/if}
 
 <section class="clipboard-panel">
   <div class="panel-header">
@@ -451,5 +502,44 @@
     font-size: 0.82rem;
     padding: 20px 0;
     text-align: center;
+  }
+
+  .shared-text-panel {
+    margin-bottom: 16px;
+  }
+
+  .shared-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #e5e5ea;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #222;
+    background: #fafafa;
+    resize: vertical;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .shared-textarea:focus {
+    outline: none;
+    border-color: #007acc;
+    background: #ffffff;
+  }
+
+  .status-badge {
+    font-size: 0.72rem;
+    color: #007acc;
+    background: #e1f5fe;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .error-hint {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    color: #f44336;
   }
 </style>

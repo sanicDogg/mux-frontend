@@ -128,6 +128,19 @@ export interface ClipboardAllClearedEvent {
   deviceId: string;
 }
 
+export interface SharedTextData {
+  id: string;
+  content: string;
+  updatedAt: number;
+}
+
+export interface SharedTextUpdatedEvent {
+  type: 'SHARED_TEXT_UPDATED';
+  content: string;
+  updatedAt: number;
+  senderId?: string;
+}
+
 export type SseMessage =
   | ClientConnectedEvent
   | ClientDisconnectedEvent
@@ -139,4 +152,5 @@ export type SseMessage =
   | FileListUpdatedEvent
   | ClipboardUpdatedEvent
   | ClipboardItemDeletedEvent
-  | ClipboardAllClearedEvent;
+  | ClipboardAllClearedEvent
+  | SharedTextUpdatedEvent;

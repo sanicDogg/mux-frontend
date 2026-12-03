@@ -8,17 +8,19 @@
   import { NotificationService } from "./lib/notifications.svelte";
   import { DeviceStateService } from "./lib/deviceState.svelte";
   import { FileStorageService } from "./lib/fileStorage.svelte";
+  import { SharedTextService } from "./lib/sharedText.svelte";
   import { SseManager } from "./lib/sseManager.svelte";
   import { AppStateService } from "./lib/appState.svelte";
 
   const notificationService = new NotificationService();
   const deviceService = new DeviceStateService();
   const fileStorage = new FileStorageService();
+  const sharedTextService = new SharedTextService();
 
   const appState = new AppStateService();
 
   const sseManager = new SseManager(
-    [notificationService, deviceService, fileStorage],
+    [notificationService, deviceService, fileStorage, sharedTextService],
     appState,
   );
 
@@ -29,6 +31,7 @@
       notificationService.init(),
       deviceService.init(),
       fileStorage.init(),
+      sharedTextService.init(),
     ]).then(() => {
       sseManager.init();
     });
@@ -38,6 +41,7 @@
       notificationService.destroy();
       deviceService.destroy();
       fileStorage.destroy();
+      sharedTextService.destroy();
     };
   });
 
@@ -84,6 +88,7 @@
       history={deviceService.clipboardHistory}
       onDeleteItem={(id) => deviceService.deleteClipboardItem(id)}
       onClearAll={() => deviceService.clearAllClipboard()}
+      {sharedTextService}
     />
   {:else if appState.currentPage === "files"}
     <FileManagerView
@@ -95,7 +100,7 @@
       uploadSpeed={fileStorage.uploadSpeed}
       uploadingFileNames={fileStorage.uploadingFileNames}
       uploadError={fileStorage.uploadError}
-      onFilesDropped={(files) => fileStorage.uploadFiles(files)}
+      onFilesDropped={handleFilesDropped}
       onCancelUpload={() => fileStorage.cancelUpload()}
       onDeleteFile={(id) => fileStorage.deleteFile(id)}
     />
