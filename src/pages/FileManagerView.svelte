@@ -555,6 +555,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .upload-stats span {
+    white-space: nowrap;
+  }
+
   .progress-container {
     width: 100%;
     max-width: 340px;
