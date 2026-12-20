@@ -4,23 +4,33 @@
   import NotificationsView from "./pages/NotificationsView.svelte";
   import ClipboardView from "./pages/ClipboardView.svelte";
   import FileManagerView from "./pages/FileManagerView.svelte";
+  import RemoteControlView from "./pages/RemoteControlView.svelte";
+
+  import { SseManager } from "./lib/sseManager.svelte";
 
   import { NotificationService } from "./lib/notifications.svelte";
   import { DeviceStateService } from "./lib/deviceState.svelte";
   import { FileStorageService } from "./lib/fileStorage.svelte";
   import { SharedTextService } from "./lib/sharedText.svelte";
-  import { SseManager } from "./lib/sseManager.svelte";
   import { AppStateService } from "./lib/appState.svelte";
+  import { FcmService } from "./lib/fcm.svelte";
 
   const notificationService = new NotificationService();
   const deviceService = new DeviceStateService();
   const fileStorage = new FileStorageService();
   const sharedTextService = new SharedTextService();
+  const fcmService = new FcmService();
 
   const appState = new AppStateService();
 
   const sseManager = new SseManager(
-    [notificationService, deviceService, fileStorage, sharedTextService],
+    [
+      notificationService,
+      deviceService,
+      fileStorage,
+      sharedTextService,
+      fcmService,
+    ],
     appState,
   );
 
@@ -32,6 +42,7 @@
       deviceService.init(),
       fileStorage.init(),
       sharedTextService.init(),
+      fcmService.init(),
     ]).then(() => {
       sseManager.init();
     });
@@ -42,6 +53,7 @@
       deviceService.destroy();
       fileStorage.destroy();
       sharedTextService.destroy();
+      fcmService.destroy();
     };
   });
 
@@ -104,6 +116,8 @@
       onCancelUpload={() => fileStorage.cancelUpload()}
       onDeleteFile={(id) => fileStorage.deleteFile(id)}
     />
+  {:else if appState.currentPage === "remote"}
+    <RemoteControlView {fcmService} />
   {/if}
 </main>
 

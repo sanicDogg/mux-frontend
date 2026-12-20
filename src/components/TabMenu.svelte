@@ -21,6 +21,8 @@
       value = "clipboard";
     } else if (event.key === "3") {
       value = "files";
+    } else if (event.key === "4") {
+      value = "remote";
     }
   }
 </script>
@@ -42,6 +44,9 @@
   </button>
   <button class:active={value === "files"} onclick={() => (value = "files")}>
     Files <span class="hotkey">3</span>
+  </button>
+  <button class:active={value === "remote"} onclick={() => (value = "remote")}>
+    Remote <span class="hotkey">4</span>
   </button>
 </nav>
 

@@ -1,5 +1,5 @@
 // src/lib/appState.svelte.ts
-const APP_PAGES = ['notifications', 'clipboard', 'files'] as const;
+const APP_PAGES = ['notifications', 'clipboard', 'files', 'remote'] as const;
 export type AppPage = (typeof APP_PAGES)[number];
 
 export class AppStateService {
@@ -68,8 +68,7 @@ export class AppStateService {
 
   private isValidPage(val: unknown): val is AppPage {
     return (
-      typeof val === 'string' &&
-      (APP_PAGES as readonly string[]).includes(val)
+      typeof val === 'string' && (APP_PAGES as readonly string[]).includes(val)
     );
   }
 }
