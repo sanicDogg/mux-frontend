@@ -155,9 +155,9 @@
         <div class="progress-container">
           <p class="drop-text">
             {#if uploadProgress < 100}
-              Uploading to device... <strong>{uploadProgress}%</strong>
+              Uploading to server... <strong>{uploadProgress}%</strong>
             {:else}
-              Saving on device...
+              Saving on server...
             {/if}
           </p>
 
